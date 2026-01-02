@@ -61,13 +61,28 @@ app.get("/weather", async (req, res) => {
 
     const currentTimeInSecond = Math.floor(Date.now() / 1000);
 
+    // Check if data exist
+    if (!currentWeatherData) {
+      console.error("Invalid weather data:");
+      return res.status(500).json({ error: "No weather data received" });
+    }
+
+    if (!currentWeatherData.main) {
+      console.error("Invalid weather data:", currentWeatherData);
+      return res.status(500).json({ error: "Missing main property" });
+    }
+
+    if (!currentWeatherData.main.temp) {
+      console.error("Invalid weather data:", currentWeatherData.main);
+      return res.status(500).json({ error: "Missing temp data" });
+    }
+
     // Merge 2 datasets
     let weatherData = {
       // FROM currentWeatherData
       city: currentWeatherData.name,
       temperature: Math.round(currentWeatherData.main.temp),
       icon: currentWeatherData.weather[0].icon,
-
       // FROM forecastWeatherData - Hourly (first 5 items)
       hourly: forecastWeatherData.list
         .filter((item) => item.dt > currentTimeInSecond)
@@ -103,9 +118,11 @@ app.get("/weather", async (req, res) => {
         }),
     };
 
-    console.log("Weather Data", weatherData);
-    console.log("Hourly", weatherData.hourly);
-    console.log("Daily", weatherData.daily);
+    // console.log("temperature:", currentWeatherData.main.temp);
+    // console.log("Rounded Temp:", Math.round(currentWeatherData.main.temp));
+    // console.log("Weather Data", weatherData);
+    // console.log("Hourly", weatherData.hourly);
+    // console.log("Daily", weatherData.daily);
 
     // Send success response (success case)
     res.json(weatherData);
